@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      File CSV di un gestionale retail inventato, prodotti da `generator/genera_dati.py` in `data/raw/`.
+      dbt-duckdb li legge direttamente, senza caricarli prima in una tabella.
+    meta:
+      external_location: "read_csv('data/raw/{name}.csv', header = true)"
+    loaded_at_field: _caricato_il
+    freshness:
+      warn_after: {count: 1, period: day}
+      error_after: {count: 7, period: day}
+    tables:
+      - name: negozi
+        description: Anagrafica dei punti vendita (12 negozi e il negozio online).
+      - name: categorie
+        description: Categorie merceologiche.
+      - name: prodotti
+        description: Anagrafica prodotti con prezzo di listino e costo.
+      - name: clienti
+        description: Clienti con carta fedeltà; nessun dato personale (solo città e regione).
+      - name: ordini
+        description: Testata degli ordini. Contiene codici negozio irregolari (minuscolo, spazi) iniettati di proposito.
+      - name: righe_ordine
+        description: Righe degli ordini. Contiene righe duplicate iniettate di proposito.

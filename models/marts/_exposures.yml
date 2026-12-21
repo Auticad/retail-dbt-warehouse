@@ -1,0 +1,17 @@
+version: 2
+
+exposures:
+  - name: dashboard_vendite_power_bi
+    label: Dashboard vendite (Power BI)
+    type: dashboard
+    maturity: low
+    description: >
+      Dashboard Power BI PREVISTA, non ancora costruita: importa il file `exports/vendite_giornaliere.csv`.
+      L'esposizione serve a mostrare nel grafo di lineage da quali modelli dipenderebbe.
+    depends_on:
+      - ref('fct_sales_daily')
+      - ref('dim_store')
+      - ref('dim_date')
+    owner:
+      name: Pietro Cammise
+      email: pietro_cam@hotmail.com

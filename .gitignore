@@ -1,0 +1,20 @@
+# Dati generati e risultati dbt (si rigenerano con un comando)
+data/raw/
+target/
+dbt_packages/
+logs/
+exports/*
+!exports/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Locali
+*.duckdb
+*.duckdb.wal
+.env
+.user.yml

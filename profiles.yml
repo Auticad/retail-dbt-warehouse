@@ -1,0 +1,8 @@
+# Profilo dbt nella radice del progetto: dbt lo trova da solo se lanci i comandi da questa cartella.
+retail_dbt_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: target/warehouse.duckdb
+      threads: 4

@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: stg_stores
+    description: Negozi con codice normalizzato e canale tradotto (store / online).
+    columns:
+      - name: store_code
+        description: Codice del punto vendita, maiuscolo e senza spazi.
+        data_tests: [unique, not_null]
+      - name: channel
+        description: Canale di vendita.
+        data_tests:
+          - accepted_values: {arguments: {values: [store, online]}}
+      - name: area_sqm
+        description: Superficie di vendita in metri quadrati (0 per il negozio online).
+        data_tests: [not_null, non_negative]
+
+  - name: stg_categories
+    description: Categorie merceologiche.
+    columns:
+      - name: category_id
+        description: Chiave della categoria.
+        data_tests: [unique, not_null]
+
+  - name: stg_products
+    description: Prodotti con prezzo di listino e costo unitario.
+    columns:
+      - name: product_id
+        description: Chiave del prodotto.
+        data_tests: [unique, not_null]
+      - name: sku
+        description: Codice articolo.
+        data_tests: [unique, not_null]
+      - name: category_id
+        description: Categoria del prodotto.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_categories'), field: category_id}}
+      - name: list_price
+        description: Prezzo di listino attuale.
+        data_tests: [not_null, non_negative]
+
+  - name: stg_customers
+    description: Clienti con carta fedeltà (nessun dato personale).
+    columns:
+      - name: customer_id
+        description: Chiave del cliente.
+        data_tests: [unique, not_null]
+      - name: is_loyalty_member
+        description: Vero se il cliente ha la carta fedeltà.
+        data_tests: [not_null]
+
+  - name: stg_orders
+    description: >
+      Una riga per ordine. Il codice negozio è normalizzato (nei dati grezzi compare anche in minuscolo
+      o con spazi) e gli eventuali ordini ripetuti sono ridotti a uno.
+    columns:
+      - name: order_id
+        description: Chiave dell'ordine.
+        data_tests: [unique, not_null]
+      - name: store_code
+        description: Negozio dell'ordine.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_stores'), field: store_code}}
+      - name: customer_id
+        description: Cliente identificato; vuoto per gli acquisti anonimi.
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_customers'), field: customer_id}}
+      - name: order_date
+        description: Data dell'ordine.
+        data_tests: [not_null]
+      - name: status
+        description: Stato dell'ordine.
+        data_tests:
+          - accepted_values: {arguments: {values: [completed, cancelled, returned]}}
+      - name: payment_method
+        description: Metodo di pagamento.
+        data_tests:
+          - accepted_values: {arguments: {values: [carta, contanti, bancomat, paypal]}}
+
+  - name: stg_order_lines
+    description: Una riga per riga d'ordine; le righe duplicate dei dati grezzi sono ridotte a una.
+    columns:
+      - name: order_line_id
+        description: Chiave della riga d'ordine.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: Ordine di appartenenza.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_orders'), field: order_id}}
+      - name: product_id
+        description: Prodotto venduto.
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_products'), field: product_id}}
+      - name: quantity
+        description: Pezzi venduti.
+        data_tests: [not_null, non_negative]
+      - name: unit_price
+        description: Prezzo unitario al momento della vendita.
+        data_tests: [not_null, non_negative]
+      - name: discount_pct
+        description: Sconto percentuale.
+        data_tests:
+          - accepted_values: {arguments: {values: [0, 10, 20, 30, 40, 50], quote: false}}

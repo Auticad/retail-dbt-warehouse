@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: dim_store
+    description: Dimensione negozio (12 punti vendita e il negozio online).
+    columns:
+      - name: store_key
+        description: Chiave surrogata (hash MD5 del codice negozio).
+        data_tests: [unique, not_null]
+      - name: store_code
+        description: Codice negozio, chiave naturale.
+        data_tests: [unique, not_null]
+
+  - name: dim_product
+    description: Dimensione prodotto con categoria e margine di listino.
+    columns:
+      - name: product_key
+        description: Chiave del prodotto.
+        data_tests: [unique, not_null]
+      - name: sku
+        description: Codice articolo.
+        data_tests: [unique, not_null]
+
+  - name: dim_customer
+    description: Dimensione cliente con storico degli acquisti.
+    columns:
+      - name: customer_key
+        description: Chiave del cliente.
+        data_tests: [unique, not_null]
+      - name: orders_count
+        description: Numero di ordini del cliente (0 se non ha mai acquistato).
+        data_tests: [not_null, non_negative]
+
+  - name: dim_date
+    description: Calendario giornaliero con settimana ISO e periodo di saldi.
+    columns:
+      - name: date_day
+        description: Giorno.
+        data_tests: [unique, not_null]
+      - name: is_clearance_period
+        description: Vero nei giorni di saldi (dal 4 gennaio a febbraio, luglio e agosto).
+        data_tests: [not_null]
+
+  - name: fct_sales
+    description: >
+      Fatti di vendita, una riga per riga d'ordine non annullata. Modello incrementale: ogni esecuzione
+      rilegge gli ultimi 3 giorni già caricati e sostituisce le righe con lo stesso `order_line_id`.
+    columns:
+      - name: order_line_id
+        description: Chiave della riga d'ordine.
+        data_tests: [unique, not_null]
+      - name: order_date
+        description: Data dell'ordine.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - name: store_key
+        description: Negozio.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_store'), field: store_key}}
+      - name: product_key
+        description: Prodotto.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_product'), field: product_key}}
+      - name: customer_key
+        description: Cliente identificato; vuoto per gli acquisti anonimi.
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_customer'), field: customer_key}}
+      - name: status
+        description: Stato dell'ordine (gli annullati non entrano).
+        data_tests:
+          - accepted_values: {arguments: {values: [completed, returned]}}
+      - name: gross_revenue
+        description: Ricavo lordo.
+        data_tests: [non_negative]
+      - name: net_revenue
+        description: Ricavo netto di sconto, anche per le righe poi rese.
+        data_tests: [not_null, non_negative]
+      - name: net_revenue_kept
+        description: Ricavo netto al netto dei resi (0 per le righe rese).
+        data_tests: [not_null, non_negative]
+
+  - name: fct_sales_daily
+    description: Aggregato per negozio e giorno (ordini, pezzi, vendite nette, resi, margine).
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [order_date, store_key]}
+    columns:
+      - name: orders
+        description: Numero di ordini.
+        data_tests: [not_null, non_negative]
+      - name: net_sales
+        description: Vendite nette dei resi.
+        data_tests: [not_null, non_negative]
+
+  - name: exp_vendite_giornaliere
+    description: File CSV `exports/vendite_giornaliere.csv` pensato per l'importazione in Power BI.

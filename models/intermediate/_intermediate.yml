@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: int_order_lines_enriched
+    description: >
+      Righe d'ordine con importi lordo, sconto, netto e costo del venduto. Esclude gli ordini annullati.
+    columns:
+      - name: order_line_id
+        description: Chiave della riga d'ordine.
+        data_tests: [unique, not_null]
+      - name: net_revenue
+        description: Ricavo netto = quantità x prezzo x (1 - sconto).
+        data_tests: [not_null, non_negative]
+
+  - name: int_customer_orders
+    description: Primo e ultimo acquisto, numero di ordini e fatturato per cliente identificato.
+    columns:
+      - name: customer_id
+        description: Chiave del cliente.
+        data_tests: [unique, not_null]
+
+unit_tests:
+  - name: importi_di_una_riga
+    description: Due pezzi da 50 euro con sconto del 20 % e costo 20 euro danno lordo 100, sconto 20, netto 80, costo 40.
+    model: int_order_lines_enriched
+    given:
+      - input: ref('stg_order_lines')
+        rows:
+          - {order_line_id: R1, order_id: O1, product_id: 1, quantity: 2, unit_price: 50.00, discount_pct: 20}
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: O1, order_date: '2025-03-01', store_code: MI01, customer_id: 10, status: completed, payment_method: carta}
+      - input: ref('stg_products')
+        rows:
+          - {product_id: 1, unit_cost: 20.00}
+    expect:
+      rows:
+        - {order_line_id: R1, gross_revenue: 100.00, discount_amount: 20.00, net_revenue: 80.00, cogs: 40.00}
+
+  - name: ordini_annullati_esclusi
+    description: Una riga di un ordine annullato non deve comparire.
+    model: int_order_lines_enriched
+    given:
+      - input: ref('stg_order_lines')
+        rows:
+          - {order_line_id: R1, order_id: O1, product_id: 1, quantity: 1, unit_price: 50.00, discount_pct: 0}
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: O1, order_date: '2025-03-01', store_code: MI01, customer_id: 10, status: cancelled, payment_method: carta}
+      - input: ref('stg_products')
+        rows:
+          - {product_id: 1, unit_cost: 20.00}
+    expect:
+      rows: []
