@@ -44,7 +44,8 @@ models:
   - name: fct_sales
     description: >
       Fatti di vendita, una riga per riga d'ordine non annullata. Modello incrementale: ogni esecuzione
-      rilegge gli ultimi 3 giorni già caricati e sostituisce le righe con lo stesso `order_line_id`.
+      rilegge gli ultimi 3 giorni già caricati, sostituisce le righe con lo stesso `order_line_id` e riallinea
+      le righe annullate o con stato cambiato, a qualunque data.
     columns:
       - name: order_line_id
         description: Chiave della riga d'ordine.

@@ -1,4 +1,5 @@
-{# Correzioni: codice negozio normalizzato (maiuscolo, senza spazi) e stati tradotti in inglese. #}
+{# Correzioni: codice negozio normalizzato (maiuscolo, senza spazi) e stati tradotti in inglese.
+   Uno stato non previsto resta visibile, in minuscolo: cosi' accepted_values lo segnala invece di perdere l'ordine. #}
 select
     id_ordine                                   as order_id,
     upper(trim(codice_negozio))                 as store_code,
@@ -8,6 +9,7 @@ select
         when 'COMPLETATO' then 'completed'
         when 'ANNULLATO'  then 'cancelled'
         when 'RESO'       then 'returned'
+        else coalesce(lower(stato), 'missing')
     end                                         as status,
     lower(metodo_pagamento)                     as payment_method
 from {{ source('raw', 'ordini') }}

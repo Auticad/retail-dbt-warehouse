@@ -6,7 +6,7 @@
 ![DuckDB](https://img.shields.io/badge/DuckDB-warehouse-fff000)
 
 **In English.** A small retail data warehouse built with dbt Core and DuckDB on synthetic data (a fictional Italian
-clothing chain, about 105,000 orders). Sources → staging → intermediate → marts, 82 data tests and 2 unit tests, an
+clothing chain, about 105,000 orders). Sources → staging → intermediate → marts, 83 data tests and 2 unit tests, an
 incremental fact table proven against a full rebuild, source freshness checks, generated docs with lineage, and a CSV
 export ready for Power BI. Everything runs locally with two commands; no data is real.
 
@@ -16,7 +16,7 @@ Un data warehouse retail costruito con **dbt Core** e **DuckDB** su dati sinteti
 inventata: 12 negozi in Lombardia e Piemonte più il negozio online, due anni di vendite (dal 01/01/2025 al 20/12/2026).
 È il progetto con cui provo in pubblico la competenza dbt dichiarata nel CV.
 
-**Risultato in una riga:** 6 file CSV grezzi → 15 modelli → fatti e dimensioni controllati da 84 test, con tabella dei
+**Risultato in una riga:** 6 file CSV grezzi → 15 modelli → fatti e dimensioni controllati da 85 test, con tabella dei
 fatti incrementale provata contro il ricalcolo da zero.
 
 ```
@@ -62,7 +62,8 @@ Il file `exports/vendite_giornaliere.csv` si importa in Power BI con Ottieni dat
 
 | Elemento | Stato |
 |---|---|
-| `dbt build`: 15 modelli, 82 test sui dati, 2 test unitari | Provato il 21/12/2026 su Linux (Python 3.10, dbt-core 1.12.8, dbt-duckdb 1.9.6): 99 esiti verdi, 1 esposizione |
+| `dbt build`: 15 modelli, 83 test sui dati, 2 test unitari | Provato il 25/12/2026 su Linux (Python 3.10, dbt-core 1.12.8, dbt-duckdb 1.11.1): 100 esiti verdi, 1 esposizione |
+| Resi e annulli tardivi in `fct_sales` | Provati a mano il 25/12/2026 cambiando lo stato di ordini già caricati (1.511 resi, 368 annulli): l'incrementale coincide con il ricalcolo completo. Non fa parte di `scripts/prova_incrementale.py` |
 | Incrementale di `fct_sales` | Provato con `scripts/prova_incrementale.py`: dopo un secondo carico le righe vecchie sono identiche, quelle nuove sono +45.634 e il risultato coincide con il ricalcolo completo |
 | Controllo di freschezza delle sorgenti | Provato: 6 sorgenti verdi. I CSV sono generati al momento, quindi passa sempre; in produzione il controllo ha senso solo con carichi reali |
 | Documentazione con lineage | Provata la generazione (`dbt docs generate --static`); la pubblicazione su GitHub Pages passa dalla CI |
@@ -91,8 +92,8 @@ centesimo su circa 20.000 righe. Lo sconto ora è la differenza tra lordo e nett
 - **Staging**: rinomina in inglese, assegna i tipi, ripulisce. Una vista per sorgente.
 - **Intermediate**: `int_order_lines_enriched` calcola lordo, sconto, netto e costo; `int_customer_orders` riassume il cliente.
 - **Marts**: dimensioni (`dim_store`, `dim_product`, `dim_customer`, `dim_date`) e fatti (`fct_sales`, `fct_sales_daily`).
-- **Incrementale**: `fct_sales` rilegge gli ultimi 3 giorni già caricati e sostituisce le righe con lo stesso `order_line_id` (`delete+insert`).
-- **Test**: unique, not_null, relationships, accepted_values; due test generici propri (`unique_combination`, `non_negative`); cinque test singolari di riconciliazione tra livelli e di plausibilità; due test unitari sulle formule degli importi.
+- **Incrementale**: `fct_sales` rilegge gli ultimi 3 giorni già caricati e sostituisce le righe con lo stesso `order_line_id` (`delete+insert`). Un `pre_hook` toglie le righe annullate o con stato cambiato, a qualunque data, e l'esecuzione ricarica quelle ancora valide; il confronto legge tutta la tabella, quindi su volumi grandi avrebbe un costo.
+- **Test**: unique, not_null, relationships, accepted_values; due test generici propri (`unique_combination`, `non_negative`); sei test singolari di riconciliazione tra livelli e di plausibilità; due test unitari sulle formule degli importi.
 - **Macro**: `is_clearance_period` definisce una volta sola il periodo dei saldi usato nel calendario.
 - **Esposizione**: `dashboard_vendite_power_bi`, dichiarata con maturità bassa perché la dashboard non esiste ancora.
 

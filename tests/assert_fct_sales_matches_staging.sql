@@ -2,7 +2,7 @@
 -- ordini annullati esclusi (differenza ammessa: un centesimo per arrotondamenti).
 with fatti as (select sum(net_revenue) as v from {{ ref('fct_sales') }}),
 staging as (
-    select sum(round(l.quantity * l.unit_price * (1 - l.discount_pct / 100.0), 2)) as v
+    select sum(cast(l.quantity * l.unit_price * (100 - l.discount_pct) * 0.01 as decimal(18, 2))) as v
     from {{ ref('stg_order_lines') }} as l
     inner join {{ ref('stg_orders') }} as o on o.order_id = l.order_id
     where o.status <> 'cancelled'
