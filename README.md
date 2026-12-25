@@ -63,7 +63,7 @@ Il file `exports/vendite_giornaliere.csv` si importa in Power BI con Ottieni dat
 | Elemento | Stato |
 |---|---|
 | `dbt build`: 15 modelli, 83 test sui dati, 2 test unitari | Provato il 25/12/2026 su Linux (Python 3.10, dbt-core 1.12.8, dbt-duckdb 1.11.1): 100 esiti verdi, 1 esposizione |
-| Resi e annulli tardivi in `fct_sales` | Provati a mano il 25/12/2026 cambiando lo stato di ordini già caricati (1.511 resi, 368 annulli): l'incrementale coincide con il ricalcolo completo. Non fa parte di `scripts/prova_incrementale.py` |
+| Resi e annulli tardivi in `fct_sales` | Provati con lo stesso script, che la CI esegue a ogni push: 922 ordini già caricati cambiano stato, dentro e fuori dalla finestra di 3 giorni, e l'incrementale coincide con il ricalcolo completo |
 | Incrementale di `fct_sales` | Provato con `scripts/prova_incrementale.py`: dopo un secondo carico le righe vecchie sono identiche, quelle nuove sono +45.634 e il risultato coincide con il ricalcolo completo |
 | Controllo di freschezza delle sorgenti | Provato: 6 sorgenti verdi. I CSV sono generati al momento, quindi passa sempre; in produzione il controllo ha senso solo con carichi reali |
 | Documentazione con lineage | Provata la generazione (`dbt docs generate --static`); la pubblicazione su GitHub Pages passa dalla CI |
