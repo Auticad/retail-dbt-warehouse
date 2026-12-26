@@ -1,0 +1,88 @@
+{
+  "versione": "dati-v1",
+  "parametri": {
+    "seed": 42,
+    "da": "2025-01-01",
+    "a": "2026-12-20"
+  },
+  "file": {
+    "negozi": {
+      "colonne": [
+        "codice_negozio",
+        "nome_negozio",
+        "citta",
+        "regione",
+        "canale",
+        "superficie_mq",
+        "data_apertura",
+        "_caricato_il"
+      ],
+      "righe": 13,
+      "sha256": "6e7e9a440a27b5c0128247620da939cfa9fa3e68d7ea65c02920cbc18a453756"
+    },
+    "categorie": {
+      "colonne": [
+        "id_categoria",
+        "nome_categoria",
+        "_caricato_il"
+      ],
+      "righe": 6,
+      "sha256": "8dd5a16d881be9563590a57be2e8ca63949ae4fe34626913ce94c872eb55e252"
+    },
+    "prodotti": {
+      "colonne": [
+        "id_prodotto",
+        "sku",
+        "nome_prodotto",
+        "id_categoria",
+        "prezzo_listino",
+        "costo_unitario",
+        "_caricato_il"
+      ],
+      "righe": 48,
+      "sha256": "5aaaff4b068c5572ef4d733b42e3bb917f41ba3359a5576c4c1fa700009e5f6b"
+    },
+    "clienti": {
+      "colonne": [
+        "id_cliente",
+        "citta",
+        "regione",
+        "data_iscrizione",
+        "fedelta",
+        "_caricato_il"
+      ],
+      "righe": 3500,
+      "sha256": "62a8d00688ec634d7bbe80a3b9a1ce82ecec3f833bb684ee696ea64ef969854a"
+    },
+    "ordini": {
+      "colonne": [
+        "id_ordine",
+        "codice_negozio",
+        "id_cliente",
+        "data_ordine",
+        "stato",
+        "metodo_pagamento",
+        "_caricato_il"
+      ],
+      "righe": 104553,
+      "sha256": "442198f30c85a6dbb71ac3daee057c8c13f33756937b761fa0cc6e83227794ac"
+    },
+    "righe_ordine": {
+      "colonne": [
+        "id_riga",
+        "id_ordine",
+        "id_prodotto",
+        "quantita",
+        "prezzo_unitario",
+        "sconto_pct",
+        "_caricato_il"
+      ],
+      "righe": 175650,
+      "sha256": "7bddcf40a50dc1c16152926d83ddc14c2202f81a046178ae511266f7d981b35b"
+    }
+  },
+  "difetti": {
+    "righe_duplicate": 345,
+    "codici_irregolari": 489
+  }
+}

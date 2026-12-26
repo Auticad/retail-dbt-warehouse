@@ -49,7 +49,8 @@ Altri comandi utili:
 
 | Comando | Cosa fa |
 |---|---|
-| `pytest -q test_python` | Prova il generatore di dati (10 test) |
+| `pytest -q test_python` | Prova il generatore di dati e il contratto (17 test) |
+| `python -m generator.impronta` | Confronta `data/raw` con il contratto dati `dati-v1` |
 | `dbt source freshness` | Controlla che le sorgenti non siano vecchie (colonna `_caricato_il`) |
 | `dbt docs generate --static` | Crea `target/static_index.html`: documentazione con grafo del lineage, in un solo file |
 | `python scripts/controlla_descrizioni.py` | Verifica che ogni modello abbia una descrizione |
@@ -66,11 +67,18 @@ Il file `exports/vendite_giornaliere.csv` si importa in Power BI con Ottieni dat
 | Resi e annulli tardivi in `fct_sales` | Provati con lo stesso script, che la CI esegue a ogni push: 922 ordini già caricati cambiano stato, dentro e fuori dalla finestra di 3 giorni, e l'incrementale coincide con il ricalcolo completo |
 | Incrementale di `fct_sales` | Provato con `scripts/prova_incrementale.py`: dopo un secondo carico le righe vecchie sono identiche, quelle nuove sono +45.634 e il risultato coincide con il ricalcolo completo |
 | Controllo di freschezza delle sorgenti | Provato: 6 sorgenti verdi. I CSV sono generati al momento, quindi passa sempre; in produzione il controllo ha senso solo con carichi reali |
-| Documentazione con lineage | Provata la generazione (`dbt docs generate --static`); la pubblicazione su GitHub Pages passa dalla CI |
-| CI su GitHub Actions | Scritta, non ancora eseguita su GitHub al momento della consegna |
+| Documentazione con lineage | Provata la generazione (`dbt docs generate --static`); pubblicata dalla CI su [GitHub Pages](https://auticad.github.io/retail-dbt-warehouse/) |
+| CI su GitHub Actions | Eseguita a ogni push: test, `dbt build`, freschezza, documentazione, prova dell'incrementale |
+| Contratto dati | Righe e impronta SHA-256 dei sei CSV verificate da `test_python/test_contratto.py` |
 | Esecuzione su Windows | Non ancora provata: i comandi sopra sono quelli di PowerShell |
 | Dashboard Power BI | **Non costruita.** Esiste solo l'esposizione dbt (`models/marts/_exposures.yml`) e il CSV di esportazione |
 | SQL Server o altri motori | Non coperti: il progetto usa solo DuckDB |
+
+## Contratto dati
+
+Colonne, tipi, vincoli, difetti e impronta dei sei CSV sono descritti in
+[docs/contratto-dati.md](docs/contratto-dati.md), versione `dati-v1`. Un test controlla che il generatore produca
+esattamente quei dati, così altri progetti possono riusarlo e dimostrare di lavorare sulla stessa base.
 
 ## Difetti dei dati e come sono gestiti
 
@@ -115,13 +123,13 @@ riferimento è [docs.getdbt.com](https://docs.getdbt.com) e [github.com/duckdb/d
 ## Struttura
 
 ```
-generator/       generatore dei dati sintetici
+generator/       generatore dei dati sintetici, contratto in JSON e controllo dell'impronta
 models/          sources.yml, staging, intermediate, marts (con i file _*.yml di test e descrizioni)
 tests/           test singolari dbt (SQL)
 macros/          test generici e macro
-test_python/     test pytest del generatore
+test_python/     test pytest del generatore e del contratto dati
 scripts/         prova dell'incrementale, controllo delle descrizioni
-docs/            note di progettazione
+docs/            contratto dati e note di progettazione
 exports/         file CSV per Power BI (generato)
 ```
 
